@@ -1,0 +1,519 @@
+  "<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone - Ultimate Gaming</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c16;color:white;font-family:Arial,sans-serif}
+header{height:75px;background:#101827;border-bottom:1px solid #26364c;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:900;color:#10a9ff}
+.logo span{color:white}
+nav{display:flex;gap:22px}
+nav a{color:#c4d1e3;text-decoration:none;font-size:14px}
+nav a:hover{color:#16aaff}
+.hero{min-height:390px;padding:75px 8%;display:flex;align-items:center;background:linear-gradient(90deg,#080c16 10%,#080c16d9 55%,#080c1650),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1500') center/cover}
+.hero-content{max-width:600px}
+.tag{color:#14aaff;letter-spacing:3px;font-weight:bold;font-size:13px}
+.hero h1{font-size:clamp(42px,7vw,72px);margin:18px 0}
+.hero h1 span{color:#0ba5ff}
+.hero p{color:#b6c4d7;line-height:1.8;margin-bottom:25px}
+button{cursor:pointer;font-weight:bold}
+.btn{background:#079eff;color:white;border:0;border-radius:5px;padding:13px 20px}
+.btn:hover{background:#0075ce}
+main{padding:45px 7%}
+.heading{font-size:26px;margin-bottom:9px}
+.sub{color:#8d9cb1;font-size:14px;margin-bottom:25px}
+.controls{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+input{background:#141f30;color:white;border:1px solid #30445f;padding:13px;border-radius:5px;outline:none}
+#search{width:min(300px,100%)}
+.categories{display:flex;gap:9px;flex-wrap:wrap}
+.cat{background:#172438;border:1px solid #293d57;color:#c9d6e9;padding:11px 17px;border-radius:5px}
+.cat.active,.cat:hover{background:#078fe7;color:white}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#121d2e;border:1px solid #27374e;border-radius:9px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-5px);border-color:#159fff}
+.card img{width:100%;height:175px;object-fit:cover;display:block}
+.info{padding:17px}
+.info h3{font-size:19px;margin-bottom:8px}
+.info p{color:#9aaac0;font-size:13px;line-height:1.6;min-height:40px}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:15px}
+.type{font-size:11px;color:#1caaff}
+.play{background:#078fe7;color:white;border:0;padding:10px 16px;border-radius:4px}
+.play:hover{background:#006ab7}
+#empty{display:none;color:#aab7c9;padding:25px}
+.feature{margin-top:60px;background:linear-gradient(120deg,#13233a,#101625);border:1px solid #2b405d;border-radius:10px;padding:35px}
+.feature p{color:#a9b8cc;line-height:1.8;margin-top:12px}
+footer{background:#101827;text-align:center;padding:30px;color:#8b9bb0;font-size:13px}
+footer .logo{margin-bottom:12px}
+
+/* Game window */
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:20;justify-content:center;align-items:center;padding:12px}
+.panel{background:#101a2a;border:1px solid #168fe0;border-radius:12px;padding:20px;width:100%;max-width:650px;max-height:95vh;overflow:auto}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.close{background:none;border:0;color:white;font-size:29px}
+#gameArea{background:#080e1a;border:1px solid #263e5d;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.stats{display:flex;justify-content:space-between;color:#9fc9e9;font-size:13px;margin:12px 0}
+.instructions{color:#9baec5;font-size:13px;line-height:1.7;margin:13px 0}
+.game-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.game-actions button{padding:11px 18px;border:0;border-radius:5px;background:#087fd1;color:white}
+.game-actions button:hover{background:#0ba8ff}
+#message{text-align:center;color:#41c4ff;min-height:25px;margin:12px 0;font-weight:bold}
+#memoryBoard{display:none;grid-template-columns:repeat(4,1fr);gap:9px;padding:12px}
+.memory-card{height:70px;background:#172c49;border:1px solid #2e78b2;border-radius:7px;color:white;font-size:25px}
+.memory-card.done{background:#12684d}
+#duel{display:none;text-align:center;padding:25px}
+#duel .fighters{font-size:48px;display:flex;justify-content:space-around;margin:20px}
+.bar{height:12px;background:#28364b;border-radius:8px;margin:7px 0 15px;overflow:hidden}
+.bar div{height:100%;background:#11cf87;width:100%;transition:.2s}
+@media(max-width:850px){.games{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){
+ header{padding:0 4%}nav{gap:11px}nav a{font-size:12px}
+ .games{grid-template-columns:1fr}
+ main{padding:35px 5%}
+ .hero{padding:55px 6%}
+ .feature{padding:23px}
+ #memoryBoard{gap:6px;padding:6px}
+ .memory-card{height:58px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">GAME<span>ZONE.</span></div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#games">Games</a>
+  <a href="#about">About</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <div class="tag">THE ULTIMATE GAMING DESTINATION</div>
+  <h1>ENTER THE <span>ARENA.</span></h1>
+  <p>Discover exciting challenges, test your skills and become the champion of GameZone.</p>
+  <button class="btn" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">EXPLORE GAMES →</button>
+ </div>
+</section>
+
+<main id="games">
+ <h2 class="heading">EXPLORE GAMES</h2>
+ <p class="sub">Choose your game. Start your adventure.</p>
+
+ <div class="controls">
+  <input id="search" placeholder="🔍 Search games..." oninput="filterGames()">
+  <div class="categories">
+   <button class="cat active" onclick="setCat('All',this)">All</button>
+   <button class="cat" onclick="setCat('Action',this)">Action</button>
+   <button class="cat" onclick="setCat('Fighting',this)">Fighting</button>
+   <button class="cat" onclick="setCat('Adventure',this)">Adventure</button>
+  </div>
+ </div>
+
+ <div class="games" id="grid"></div>
+ <p id="empty">No games found. Try another search.</p>
+
+ <section class="feature" id="about">
+  <h2>YOUR GAME. YOUR WORLD.</h2>
+  <p>Welcome to GameZone, a gaming platform for action, fighting and adventure lovers. Play exciting mini-games, beat your high scores and enjoy the experience.</p>
+ </section>
+</main>
+
+<footer>
+ <div class="logo">GAME<span>ZONE.</span></div>
+ <p>© 2026 GameZone. All rights reserved.</p>
+ <p style="margin-top:8px">Made for gamers, by gamers.</p>
+</footer>
+
+<div class="modal" id="modal">
+ <div class="panel">
+  <div class="panel-head">
+   <h2 id="gameTitle">Game</h2>
+   <button class="close" onclick="closeGame()">×</button>
+  </div>
+
+  <div class="stats">
+   <span id="score">Score: 0</span>
+   <span id="timer">Time: 30</span>
+  </div>
+
+  <div id="gameArea">
+   <canvas id="canvas" width="600" height="350"></canvas>
+  </div>
+
+  <div id="memoryBoard"></div>
+  <div id="duel">
+   <div class="fighters"><span>🥷</span><span>VS</span><span>🤖</span></div>
+   <p>YOUR ENERGY</p><div class="bar"><div id="hp1"></div></div>
+   <p>ROBOT ENERGY</p><div class="bar"><div id="hp2"></div></div>
+  </div>
+
+  <p class="instructions" id="instructions"></p>
+  <div id="message">Ready to play?</div>
+  <div class="game-actions" id="actions"></div>
+ </div>
+</div>
+
+<script>
+const games = [
+ {name:"Neon Duel",type:"Fighting",desc:"Challenge the robot in an exciting battle.",icon:"🥷",image:"https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600",id:"duel"},
+ {name:"Meteor Dodge",type:"Action",desc:"Dodge falling meteors and survive.",icon:"🚀",image:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600",id:"dodge"},
+ {name:"Target Rush",type:"Action",desc:"Hit as many targets as possible.",icon:"🎯",image:"https://images.unsplash.com/photo-1511512578047-dfb367046420?w=600",id:"target"},
+ {name:"Memory Masters",type:"Adventure",desc:"Find matching pairs and train your memory.",icon:"🧠",image:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600",id:"memory"},
+ {name:"Space Defender",type:"Action",desc:"Protect your ship from incoming enemies.",icon:"🌌",image:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600",id:"space"},
+ {name:"Speed Runner",type:"Adventure",desc:"Jump over obstacles and beat your record.",icon:"🏃",image:"https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600",id:"runner"}
+];
+
+const grid=document.getElementById("grid");
+
+games.forEach(g=>{
+ grid.innerHTML+=`
+ <div class="card" data-name="${g.name.toLowerCase()}" data-type="${g.type}">
+ <img src="${g.image}" alt="${g.name}" loading="lazy">
+ <div class="info">
+ <h3>${g.icon} ${g.name}</h3>
+ <p>${g.desc}</p>
+ <div class="bottom"><span class="type">${g.type.toUpperCase()}</span>
+ <button class="play" onclick="openGame('${g.id}')">PLAY NOW</button></div>
+ </div></div>`;
+});
+
+let category="All";
+function setCat(value,button){
+ category=value;
+ document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ filterGames();
+}
+function filterGames(){
+ let search=document.getElementById("search").value.toLowerCase();
+ let count=0;
+ document.querySelectorAll(".card").forEach(card=>{
+ let ok=card.dataset.name.includes(search)&&(category==="All"||card.dataset.type===category);
+ card.style.display=ok?"block":"none";
+ if(ok)count++;
+ });
+ document.getElementById("empty").style.display=count?"none":"block";
+}
+
+/* GAME ENGINE */
+const modal=document.getElementById("modal");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const memoryBoard=document.getElementById("memoryBoard");
+const duel=document.getElementById("duel");
+const actions=document.getElementById("actions");
+const message=document.getElementById("message");
+const scoreText=document.getElementById("score");
+const timerText=document.getElementById("timer");
+const instructions=document.getElementById("instructions");
+
+let current="",score=0,time=30,playing=false,loop=null,clock=null;
+let objects=[],player={},keys={},last=0,animationId=null;
+let hp1=100,hp2=100,flipped=[],matched=0,deck=[];
+let audio=null;
+
+function sound(freq=500){
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.frequency.value=freq;
+  gain.gain.value=.04;
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.start();gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);
+  osc.stop(audio.currentTime+.12);
+ }catch(e){}
+}
+
+function openGame(id){
+ stopGame();
+ current=id;score=0;time=30;playing=true;
+ modal.style.display="flex";
+ document.getElementById("gameTitle").textContent=games.find(g=>g.id===id).name;
+ canvas.style.display="block";
+ memoryBoard.style.display="none";
+ duel.style.display="none";
+ document.getElementById("gameArea").style.display="block";
+ actions.innerHTML="";
+ message.textContent="Game started!";
+ scoreText.textContent="Score: 0";
+ timerText.textContent="Time: 30";
+
+ if(id==="duel")startDuel();
+ if(id==="memory")startMemory();
+ if(id==="dodge")startDodge();
+ if(id==="target")startTarget();
+ if(id==="space")startSpace();
+ if(id==="runner")startRunner();
+}
+
+function stopGame(){
+ playing=false;
+ clearInterval(clock);
+ if(animationId)cancelAnimationFrame(animationId);
+ animationId=null;
+ keys={};
+}
+function closeGame(){
+ stopGame();
+ modal.style.display="none";
+}
+function endGame(text){
+ if(!playing)return;
+ playing=false;
+ clearInterval(clock);
+ if(animationId)cancelAnimationFrame(animationId);
+ animationId=null;
+ message.textContent=text+" Final score: "+score;
+ actions.innerHTML='<button onclick="openGame(current)">PLAY AGAIN</button>';
+}
+function startClock(){
+ clock=setInterval(()=>{
+ if(!playing)return;
+ time--;
+ timerText.textContent="Time: "+time;
+ if(time<=0)endGame("⏰ Time's up!");
+ },1000);
+}
+function updateScore(){
+ scoreText.textContent="Score: "+score;
+}
+function drawBackground(){
+ ctx.fillStyle="#080e1a";ctx.fillRect(0,0,600,350);
+ ctx.strokeStyle="#152b45";ctx.lineWidth=1;
+ for(let x=0;x<600;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,350);ctx.stroke()}
+ for(let y=0;y<350;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke()}
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+
+/* 1. NEON DUEL */
+function startDuel(){
+ canvas.style.display="none";
+ document.getElementById("gameArea").style.display="none";
+ duel.style.display="block";
+ hp1=100;hp2=100;
+ updateDuel();
+ instructions.textContent="Choose attack, defend or special. Defeat the robot!";
+ actions.innerHTML=`
+ <button onclick="duelMove('attack')">⚡ ATTACK</button>
+ <button onclick="duelMove('defend')">🛡 DEFEND</button>
+ <button onclick="duelMove('special')">🔥 SPECIAL</button>`;
+}
+function updateDuel(){
+ document.getElementById("hp1").style.width=hp1+"%";
+ document.getElementById("hp2").style.width=hp2+"%";
+}
+function duelMove(move){
+ if(!playing)return;
+ let damage=0;
+ if(move==="attack"){
+ damage=12+Math.floor(Math.random()*12);
+ hp2-=damage;
+ message.textContent="You attacked for "+damage+" points!";
+ }else if(move==="special"){
+ if(Math.random()>.3){
+ damage=30;hp2-=damage;
+ message.textContent="SUPER MOVE! 30 points!";
+ }else message.textContent="Special move missed!";
+ }else{
+ message.textContent="You defended against the robot!";
+ }
+ if(move!=="defend"&&hp2>0&&Math.random()>.45)hp1-=12;
+ if(move==="defend"&&Math.random()>.6)hp1-=5;
+ hp1=Math.max(0,hp1);hp2=Math.max(0,hp2);
+ updateDuel();sound(400);
+ if(hp2===0){score=100;updateScore();endGame("🏆 YOU WIN!");}
+ else if(hp1===0)endGame("Robot wins!");
+}
+
+/* 2. METEOR DODGE */
+function startDodge(){
+ instructions.textContent="Move with LEFT and RIGHT arrow keys or touch the screen buttons. Avoid meteors!";
+ player={x:280,y:285,w:38,h:38};
+ objects=[];
+ for(let i=0;i<5;i++)objects.push({x:Math.random()*570,y:-Math.random()*600,r:10+Math.random()*12,s:2+Math.random()*2});
+ actions.innerHTML='<button onpointerdown="keys.left=true" onpointerup="keys.left=false" onpointerleave="keys.left=false">← LEFT</button><button onpointerdown="keys.right=true" onpointerup="keys.right=false" onpointerleave="keys.right=false">RIGHT →</button>';
+ startClock();
+ animateDodge();
+}
+function animateDodge(){
+ if(!playing||current!=="dodge")return;
+ drawBackground();
+ if(keys.left)player.x-=5;
+ if(keys.right)player.x+=5;
+ player.x=Math.max(0,Math.min(562,player.x));
+ rect(player.x,player.y,38,38,"#14baff");
+ ctx.font="24px Arial";ctx.fillText("🚀",player.x+3,player.y+29);
+ objects.forEach(o=>{
+ o.y+=o.s;
+ circle(o.x,o.y,o.r,"#ff654d");
+ ctx.font="20px Arial";ctx.fillText("☄️",o.x-12,o.y+7);
+ if(o.y>365){o.y=-20;o.x=Math.random()*570;score++;updateScore();}
+ if(Math.abs(o.x-(player.x+19))<o.r+14&&Math.abs(o.y-(player.y+19))<o.r+14)endGame("💥 Game over!");
+ });
+ if(playing)animationId=requestAnimationFrame(animateDodge);
+}
+
+/* 3. TARGET RUSH */
+function startTarget(){
+ instructions.textContent="Tap or click the glowing targets before time runs out!";
+ objects=[];
+ for(let i=0;i<4;i++)objects.push({x:60+Math.random()*480,y:50+Math.random()*240,r:22});
+ canvas.onpointerdown=e=>{
+ if(!playing||current!=="target")return;
+ const b=canvas.getBoundingClientRect();
+ const x=(e.clientX-b.left)*600/b.width;
+ const y=(e.clientY-b.top)*350/b.height;
+ for(let i=0;i<objects.length;i++){
+ let o=objects[i];
+ if(Math.hypot(o.x-x,o.y-y)<o.r+5){
+ score++;updateScore();sound(700);
+ o.x=40+Math.random()*520;o.y=40+Math.random()*270;
+ return;
+ }
+ }
+ };
+ startClock();animateTarget();
+}
+function animateTarget(){
+ if(!playing||current!=="target")return;
+ drawBackground();
+ objects.forEach(o=>{
+ circle(o.x,o.y,o.r,"#087cc7");
+ circle(o.x,o.y,o.r*.65,"#15c4ff");
+ circle(o.x,o.y,o.r*.3,"#d9f8ff");
+ });
+ if(playing)animationId=requestAnimationFrame(animateTarget);
+}
+
+/* 4. MEMORY MASTERS */
+function startMemory(){
+ canvas.style.display="none";
+ document.getElementById("gameArea").style.display="none";
+ memoryBoard.style.display="grid";
+ instructions.textContent="Find all matching pairs. Tap two cards to reveal them.";
+ let symbols=["🎮","🚀","⚡","👾","🏆","🔥","🎯","⭐"];
+ deck=[...symbols,...symbols].sort(()=>Math.random()-.5);
+ flipped=[];matched=0;memoryBoard.innerHTML="";
+ deck.forEach((symbol,i)=>{
+ let b=document.createElement("button");
+ b.className="memory-card";
+ b.textContent="?";
+ b.dataset.symbol=symbol;
+ b.onclick=()=>flipCard(b);
+ memoryBoard.appendChild(b);
+ });
+ startClock();
+}
+function flipCard(button){
+ if(!playing||button.classList.contains("done")||flipped.includes(button)||flipped.length===2)return;
+ button.textContent=button.dataset.symbol;
+ flipped.push(button);sound(500);
+ if(flipped.length===2){
+ if(flipped[0].dataset.symbol===flipped[1].dataset.symbol){
+ flipped.forEach(b=>b.classList.add("done"));
+ flipped=[];matched++;score+=10;updateScore();
+ if(matched===8)endGame("🏆 All pairs found!");
+ }else{
+ let pair=[...flipped];setTimeout(()=>{
+ if(!playing)return;
+ pair.forEach(b=>b.textContent="?");flipped=[];
+ },650);
+ }
+ }
+}
+
+/* 5. SPACE DEFENDER */
+function startSpace(){
+ instructions.textContent="Move with arrow keys or buttons. Press SPACE or FIRE to shoot!";
+ player={x:280,y:300};
+ objects=[];let shots=[];
+ window.shots=shots;
+ actions.innerHTML='<button onpointerdown="keys.left=true" onpointerup="keys.left=false" onpointerleave="keys.left=false">←</button><button onclick="shoot()">🔥 FIRE</button><button onpointerdown="keys.right=true" onpointerup="keys.right=false" onpointerleave="keys.right=false">→</button>';
+ let spawn=0;
+ function frame(){
+ if(!playing||current!=="space")return;
+ drawBackground();
+ if(keys.left)player.x-=5;
+ if(keys.right)player.x+=5;
+ player.x=Math.max(10,Math.min(590,player.x));
+ ctx.font="30px Arial";ctx.fillText("🚀",player.x-15,player.y+12);
+ spawn++;
+ if(spawn%45===0)objects.push({x:20+Math.random()*560,y:-20});
+ objects.forEach(o=>{
+ o.y+=2.5;
+ ctx.font="24px Arial";ctx.fillText("👾",o.x-12,o.y+8);
+ if(o.y>355){o.y=-30;o.x=20+Math.random()*560;}
+ shots.forEach(s=>{
+ if(Math.hypot(s.x-o.x,s.y-o.y)<25&&o.y>0){
+ o.y=-50;o.x=20+Math.random()*560;s.y=-500;
+ score+=10;updateScore();sound(650);
+ }
+ });
+ });
+ shots.forEach(s=>{s.y-=8;rect(s.x-3,s.y,6,12,"#21dfff")});
+ shots=shots.filter(s=>s.y>-20);
+ window.shots=shots;
+ if(playing)animationId=requestAnimationFrame(frame);
+ }
+ window.shoot=()=>{if(playing)shots.push({x:player.x,y:player.y})};
+ startClock();frame();
+}
+
+/* 6. SPEED RUNNER */
+function startRunner(){
+ instructions.textContent="Press SPACE, UP or tap JUMP to jump over obstacles.";
+ player={y:285,vy:0,ground:true};
+ objects=[{x:650,y:292,w:25,h:35}];
+ actions.innerHTML='<button onclick="jump()">⬆ JUMP</button>';
+ canvas.onpointerdown=()=>jump();
+ startClock();animateRunner();
+}
+function jump(){
+ if(playing&&current==="runner"&&player.ground){
+ player.vy=-13;player.ground=false;sound(600);
+ }
+}
+function animateRunner(){
+ if(!playing||current!=="runner")return;
+ drawBackground();
+ rect(0,325,600,3,"#13aaff");
+ player.vy+=.6;player.y+=player.vy;
+ if(player.y>=285){player.y=285;player.vy=0;player.ground=true;}
+ ctx.font="30px Arial";ctx.fillText("🏃",55,player.y+30);
+ objects.forEach(o=>{
+ o.x-=5;
+ rect(o.x,o.y,o.w,o.h,"#ff675d");
+ if(o.x<70&&o.x+o.w>55&&player.y+28>o.y)endGame("Obstacle hit!");
+ if(o.x<-30){o.x=620+Math.random()*150;score++;updateScore();}
+ });
+ if(playing)animationId=requestAnimationFrame(animateRunner);
+}
+
+document.addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key))e.preventDefault();
+ if(e.key==="ArrowLeft")keys.left=true;
+ if(e.key==="ArrowRight")keys.right=true;
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft")keys.left=false;
+ if(e.key==="ArrowRight")keys.right=false;
+});
+modal.addEventListener("click",e=>{
+ if(e.target===modal)closeGame();
+});
+</script>
+</body>
+</html>
